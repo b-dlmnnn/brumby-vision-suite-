@@ -121,6 +121,23 @@ with tab1:
     b5.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Dead (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_dead:,}</div><div class="kpi-delta">Senescent</div></div>', unsafe_allow_html=True)
     b6.markdown(f'<div class="kpi-card"><div class="kpi-label">Weighted Log-R²</div><div class="kpi-value" style="font-size:19px; color:#56D364;">{w_r2:.2f}</div><div class="kpi-delta">{"OptoCalib Active" if _uc else "Uncalibrated"}</div></div>', unsafe_allow_html=True)
 
+    import math
+    _comps = [
+        ("Dry_Total (w=0.5)", dry_total, "#56D364"),
+        ("GDM Digestible (w=0.2)", gdm, "#3FB950"),
+        ("Dry_Green (w=0.1)", dry_green, "#2EA043"),
+        ("Dry_Clover (w=0.1)", dry_clover, "#79C0FF"),
+        ("Dry_Dead (w=0.1)", dry_dead, "#D29922"),
+    ]
+    _rows = ""
+    for _lbl, _val, _col in _comps:
+        _pct = min(100, int((_val / max(1, dry_total)) * 100))
+        _logv = math.log1p(_val)
+        _rows += f'<div style="margin-bottom:10px;"><div style="display:flex; justify-content:space-between; font-size:12px; color:#C9D1D9; margin-bottom:4px;"><span><b>{_lbl}</b></span><span><b>{_val:,} kg/ha</b> • log(1+y) = <b>{_logv:.2f}</b></span></div><div style="width:100%; background:#0D1310; border-radius:6px; height:10px; overflow:hidden; border:1px solid #26362C;"><div style="width:{_pct}%; background:{_col}; height:100%; border-radius:6px;"></div></div></div>'
+
+    st.markdown(f'<div style="margin-top:12px; background:#141D18; border:1px solid #26362C; border-radius:14px; padding:16px 20px;"><div style="font-size:13px; font-weight:600; color:#F0F6F2; margin-bottom:12px;">📊 Component Biomass Distribution & Log-Stabilized Variance Profile</div>{_rows}</div>', unsafe_allow_html=True)
+
+
 with tab2:
     col_g1, col_g2 = st.columns((1, 2.7), gap="large")
     with col_g1:
