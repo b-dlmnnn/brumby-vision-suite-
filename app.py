@@ -59,7 +59,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab1, tab2, tab3 = st.tabs(("🌱 PastureView • Dry Matter & Growth", "💧 GroundView • Troughs & Gates", "🐄 HerdAI • Counting, Health & RL Math"))
+tab1, tab2, tab3, tab4 = st.tabs(("🌱 PastureView • Biomass", "💧 GroundView • Assets", "🐄 HerdAI • Health & RL", "📈 FarmAnalytics • Data & ROI"))
 
 with tab1:
     col_ctrl, col_main = st.columns((1, 2.7), gap="large")
@@ -162,3 +162,36 @@ with tab3:
         drifts = [round(drift_dist * w, 1) for w in (0.35, 0.52, 0.71, 0.88, 1.0)]
         bars = "".join([f"<div style=\"flex:1; text-align:center;\"><div style=\"font-family:JetBrains Mono,monospace; font-size:12px; color:#F0883E; margin-bottom:6px;\">{d}m</div><div style=\"height:{min(95, int((d/80)*95))}px; background:linear-gradient(180deg, #E07A38 0%, #2B1D16 100%); border-radius:8px 8px 0 0; border-top:2px solid #FFA66B;\"></div><div style=\"font-size:12px; color:#8FA395; margin-top:8px;\">{s}</div></div>" for s, d in zip(steps, drifts)])
         st.markdown(f"<div style=\"background:#141D18; border:1px solid #26362C; border-radius:14px; padding:16px 20px;\"><div style=\"display:flex; justify-content:space-between; align-items:flex-end; height:120px; gap:14px; padding-top:10px;\">{bars}</div><div style=\"margin-top:10px; padding-top:8px; border-top:1px dashed #3FB950; font-size:12px; color:#7EE787; display:flex; justify-content:space-between;\"><span>⚠️ Health Isolation Threshold: <b>35.0m</b></span><span>🤖 RL Policy Score: <b>+{rl_score}</b></span></div></div>", unsafe_allow_html=True)
+
+
+with tab4:
+    st.markdown("#### 📊 Multi-Paddock Telemetry & OptoCalib Error Reduction Analysis")
+    paddocks = [
+        {"Paddock": "P-01 North Ridge", "Condition": "Heavy Cloud Shadow", "Raw DM (kg/ha)": 2180, "Calibrated DM (kg/ha)": 2890, "Growth (kg/wk)": 310, "Trough (%)": 92, "Herd Health": "28 OK"},
+        {"Paddock": "P-02 Creek Flat", "Condition": "Direct Sun / Glare", "Raw DM (kg/ha)": 3620, "Calibrated DM (kg/ha)": 3410, "Growth (kg/wk)": 340, "Trough (%)": 88, "Herd Health": "34 OK"},
+        {"Paddock": "P-03 Red Gum", "Condition": "Partial Cloud", "Raw DM (kg/ha)": 1740, "Calibrated DM (kg/ha)": 2190, "Growth (kg/wk)": 210, "Trough (%)": 28, "Herd Health": "19 OK"},
+        {"Paddock": "P-04 Bore Block", "Condition": "Overcast Diffuse", "Raw DM (kg/ha)": 1950, "Calibrated DM (kg/ha)": 2540, "Growth (kg/wk)": 265, "Trough (%)": 84, "Herd Health": "1 Flagged (53m)"},
+        {"Paddock": "P-05 South Scrub", "Condition": "Clear Morning", "Raw DM (kg/ha)": 1580, "Calibrated DM (kg/ha)": 1640, "Growth (kg/wk)": 180, "Trough (%)": 95, "Herd Health": "22 OK"},
+    ]
+    df_p = pd.DataFrame(paddocks)
+    df_p["Bias Fixed (kg/ha)"] = df_p["Calibrated DM (kg/ha)"] - df_p["Raw DM (kg/ha)"]
+
+    ak1, ak2, ak3, ak4 = st.columns(4)
+    ak1.markdown("<div class=\"kpi-card\"><div class=\"kpi-label\">Total Monitored Area</div><div class=\"kpi-value\">4,850 ha</div><div class=\"kpi-delta\">5 Active Paddocks</div></div>", unsafe_allow_html=True)
+    ak2.markdown("<div class=\"kpi-card\"><div class=\"kpi-label\">Mean Shadow Bias Fixed</div><div class=\"kpi-value\">+352 kg/ha</div><div class=\"kpi-delta\">OptoCalib CIELAB Gain</div></div>", unsafe_allow_html=True)
+    ak3.markdown("<div class=\"kpi-card\"><div class=\"kpi-label\">Grazing-Ready Paddocks</div><div class=\"kpi-value\">3 / 5</div><div class=\"kpi-delta\">&gt;2,400 kg DM/ha Target</div></div>", unsafe_allow_html=True)
+    ak4.markdown("<div class=\"kpi-card\"><div class=\"kpi-label\">Weekly UteKm Saved</div><div class=\"kpi-value\">142 km</div><div class=\"kpi-delta\">Automated GroundView QA</div></div>", unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    col_t, col_c = st.columns((1.45, 1), gap="large")
+    with col_t:
+        st.markdown("##### 🗂️ Station-Wide Paddock Telemetry Ledger")
+        st.dataframe(df_p, use_container_width=True, hide_index=True)
+        st.info("💡 **Analyst Insight:** Without OptoCalib radiometric normalization, **P-01 North Ridge** and **P-04 Bore Block** would be falsely classified below the 2,400 kg/ha grazing threshold due to cloud shadows.")
+    with col_c:
+        st.markdown("##### 📉 Dry Matter Bias Correction (kg DM/ha)")
+        comp_bars = "".join([
+            f"<div style=\"margin-bottom:12px;\"><div style=\"display:flex; justify-content:space-between; font-size:12px; color:#DCE3DE; margin-bottom:4px;\"><span>{row['Paddock']}</span><span style=\"color:#56D364; font-family:JetBrains Mono,monospace;\">{row['Calibrated DM (kg/ha)']:,} kg ({row['Bias Fixed (kg/ha)']:+})</span></div><div style=\"background:#1E2D24; height:10px; border-radius:6px; overflow:hidden;\"><div style=\"width:{min(100, int((row['Calibrated DM (kg/ha)']/4000)*100))}%; background:linear-gradient(90deg, #2E7D32, #56D364); height:100%;\"></div></div></div>"
+            for _, row in df_p.iterrows()
+        ])
+        st.markdown(f"<div style=\"background:#141D18; border:1px solid #26362C; border-radius:14px; padding:18px;\">{comp_bars}</div>", unsafe_allow_html=True)
