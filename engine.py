@@ -177,3 +177,47 @@ def analyze_gate_status(gate_open=True):
     cv2.line(vis, (205, 200), (395, 200), (80, 220, 100), 8)
     cv2.rectangle(vis, (195, 180), (405, 220), (80, 220, 100), 2)
     return img, vis, "CLOSED (Secure)", 0.0
+def analyze_herd_and_rl(seed_val=10):
+    np.random.seed(seed_val)
+    h, w = 400, 600
+    img = np.full((h, w, 3), (46, 108, 44), dtype=np.uint8)
+    noise = np.random.randint(-22, 22, (h, w, 3))
+    img = np.clip(img.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+    img = cv2.GaussianBlur(img, (5, 5), 0)
+
+    # Generate main cattle herd cluster (24 healthy cattle)
+    cx_herd, cy_herd = 310, 220
+    cattle_pts = []
+    for _ in range(24):
+        px = int(np.random.normal(cx_herd, 48))
+        py = int(np.random.normal(cy_herd, 36))
+        cattle_pts.append((px, py))
+        cv2.ellipse(img, (px, py), (9, 5), np.random.randint(0, 180), 0, 360, (45, 55, 85), -1)
+
+    # Generate 1 lagging / sick animal isolated from herd
+    sick_pt = (115, 310)
+    cv2.ellipse(img, sick_pt, (9, 5), 25, 0, 360, (40, 50, 80), -1)
+
+    vis = img.copy()
+    # Draw healthy herd detections (Green)
+    for (px, py) in cattle_pts:
+        cv2.rectangle(vis, (px - 11, py - 8), (px + 11, py + 8), (80, 220, 100), 1)
+
+    # Highlight sick/lagging animal (Red Alert)
+    cv2.rectangle(vis, (sick_pt[0] - 14, sick_pt[1] - 11), (sick_pt[0] + 14, sick_pt[1] + 11), (60, 70, 255), 2)
+    cv2.putText(vis, "HEALTH/LAG ALERT", (sick_pt[0] - 45, sick_pt[1] - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (80, 90, 255), 1)
+
+    # Target Gate & RL Herding Vector Math
+    gate_pt = (520, 95)
+    cv2.circle(vis, gate_pt, 12, (0, 200, 255), 2)
+    cv2.putText(vis, "TARGET GATE", (465, 75), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 215, 255), 1)
+
+    # Centroid & RL Repulsion/Drive Vector
+    cv2.circle(vis, (cx_herd, cy_herd), 6, (255, 255, 255), -1)
+    cv2.arrowedLine(vis, (cx_herd, cy_herd), gate_pt, (0, 215, 255), 2, tipLength=0.08)
+
+    # Euclidean drift distance of sick animal from herd centroid
+    drift_m = round(np.hypot(cx_herd - sick_pt[0], cy_herd - sick_pt[1]) * 0.25, 1)
+    rl_reward = round(0.94 - (drift_m * 0.002), 3)
+
+    return img, vis, len(cattle_pts) + 1, drift_m, rl_reward

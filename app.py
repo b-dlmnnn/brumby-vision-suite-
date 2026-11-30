@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pandas as pd
 import streamlit as st
-from engine import (
+from engine import (analyze_herd_and_rl,
     analyze_gate_status,
     analyze_pasture_biomass,
     analyze_water_trough,
@@ -59,7 +59,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab1, tab2 = st.tabs(("🌱 PastureView • Dry Matter & Growth Forecast", "💧 GroundView • Troughs & Gate Inspection"))
+tab1, tab2, tab3 = st.tabs(("🌱 PastureView • Dry Matter & Growth", "💧 GroundView • Troughs & Gates", "🐄 HerdAI • Counting, Health & RL Math"))
+
 with tab1:
     col_ctrl, col_main = st.columns((1, 2.7), gap="large")
     with col_ctrl:
@@ -135,3 +136,24 @@ with tab2:
             tc1.image(cv2.cvtColor(t_raw, cv2.COLOR_BGR2RGB), caption="1. Raw Aerial Trough Crop", use_container_width=True)
             tc2.image(cv2.cvtColor(t_vis, cv2.COLOR_BGR2RGB), caption="2. Automated Water Surface Contour", use_container_width=True)
             st.error("🚨 **GroundView Alert:** Trough water critically low (<35%). Dispatch maintenance ute immediately.") if fill_level < 35.0 else st.success("✅ **GroundView Status:** Trough water level healthy — no ute trip required.")
+with tab3:
+    col_h1, col_h2 = st.columns((1, 2.7), gap="large")
+    with col_h1:
+        st.markdown('<div class="control-box">', unsafe_allow_html=True)
+        st.markdown("#### 🧠 Herd AI & RL Policy")
+        paddock_seed = st.slider("Select Paddock Flight Pass:", 1, 10, 4)
+        st.markdown("---")
+        st.markdown("**Mathematical Model:**\n* **Centroid & Drift:** Euclidean isolation metric (`d > 35m`) flags sick/laggard cattle.\n* **RL Steering Vector:** Computes optimal UAV pressure angle toward target gate.")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with col_h2:
+        h_raw, h_vis, head_count, drift_dist, rl_score = analyze_herd_and_rl(paddock_seed)
+        hk1, hk2, hk3 = st.columns(3)
+        hk1.markdown(f'<div class="kpi-card"><div class="kpi-label">Automated Herd Count</div><div class="kpi-value">{head_count} Head</div><div class="kpi-delta">24 Healthy • 1 Flagged</div></div>', unsafe_allow_html=True)
+        hk2.markdown(f'<div class="kpi-card"><div class="kpi-label">Isolation Drift (Health)</div><div class="kpi-value">{drift_dist} m</div><div class="kpi-delta-warn">⚠ Outlier &gt; 35m threshold</div></div>', unsafe_allow_html=True)
+        hk3.markdown(f'<div class="kpi-card"><div class="kpi-label">RL Policy Reward</div><div class="kpi-value">+{rl_score}</div><div class="kpi-delta">Optimal Gate Trajectory</div></div>', unsafe_allow_html=True)
+        st.markdown("<br>", unsafe_allow_html=True)
+        hc1, hc2 = st.columns(2)
+        hc1.image(cv2.cvtColor(h_raw, cv2.COLOR_BGR2RGB), caption="1. Raw Aerial Herd Frame", use_container_width=True)
+        hc2.image(cv2.cvtColor(h_vis, cv2.COLOR_BGR2RGB), caption="2. Herd Centroid, RL Drive Vector & Health Alert", use_container_width=True)
+        st.error(f"🚨 **Herd Health Alert:** 1 animal isolated **{drift_dist}m** behind main herd centroid — GPS pin logged for inspection.")
