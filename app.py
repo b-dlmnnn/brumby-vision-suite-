@@ -101,6 +101,24 @@ with tab1:
         chart_html = f"<div style=\"background:#141D18; border:1px solid #26362C; border-radius:14px; padding:16px 20px;\"><div style=\"display:flex; justify-content:space-between; align-items:flex-end; height:130px; gap:14px; padding-top:15px;\">{bars}</div><div style=\"margin-top:12px; padding-top:8px; border-top:1px dashed #E07A38; font-size:12px; color:#FFA66B; display:flex; justify-content:space-between;\"><span>🎯 Rotational Grazing Threshold: <b>2,400 kg DM/ha</b></span><span>📈 Projected Gain: <b>+{growth_rate*4:,} kg/ha</b> in 4 wks</span></div></div>"
         st.markdown(chart_html, unsafe_allow_html=True)
 
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("##### 🧬 Component-Wise Biomass Breakdown & Weighted Log-R² Protocol (`y_trans = log(1+y)`)")
+    dry_total = dm_kg
+    dry_clover = int(dm_kg * (green_pct / 100.0) * 0.18)
+    dry_green = max(0, int(dm_kg * (green_pct / 100.0)) - dry_clover)
+    gdm = dry_green + dry_clover
+    dry_dead = max(0, dry_total - gdm)
+    w_r2 = 0.91 if use_calib else 0.74
+
+    b1, b2, b3, b4, b5, b6 = st.columns(6)
+    b1.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Total (0.5)</div><div class="kpi-value" style="font-size:19px;">{dry_total:,}</div><div class="kpi-delta">kg DM/ha</div></div>', unsafe_allow_html=True)
+    b2.markdown(f'<div class="kpi-card"><div class="kpi-label">GDM (0.2)</div><div class="kpi-value" style="font-size:19px;">{gdm:,}</div><div class="kpi-delta">Digestible Green</div></div>', unsafe_allow_html=True)
+    b3.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Green (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_green:,}</div><div class="kpi-delta">Non-legume</div></div>', unsafe_allow_html=True)
+    b4.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Clover (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_clover:,}</div><div class="kpi-delta">Nitrogen-fixing</div></div>', unsafe_allow_html=True)
+    b5.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Dead (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_dead:,}</div><div class="kpi-delta">Senescent</div></div>', unsafe_allow_html=True)
+    b6.markdown(f'<div class="kpi-card"><div class="kpi-label">Weighted Log-R²</div><div class="kpi-value" style="font-size:19px; color:#56D364;">{w_r2:.2f}</div><div class="kpi-delta">{"OptoCalib Active" if use_calib else "Uncalibrated"}</div></div>', unsafe_allow_html=True)
+
 with tab2:
     col_g1, col_g2 = st.columns((1, 2.7), gap="large")
     with col_g1:
