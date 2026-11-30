@@ -159,7 +159,7 @@ with tab2:
             gc1, gc2 = st.columns(2)
             gc1.image(cv2.cvtColor(g_raw, cv2.COLOR_BGR2RGB), caption="1. Raw Aerial Gate Crop", use_container_width=True)
             gc2.image(cv2.cvtColor(g_vis, cv2.COLOR_BGR2RGB), caption="2. Automated Gate Orientation Overlay", use_container_width=True)
-            st.error("🚨 **GroundView Alert:** Paddock gate detected OPEN (65°). Herd mixing risk — dispatch ute.") if is_open else st.success("✅ **GroundView Status:** Gate closed and aligned with fence line.")
+            _ = st.error("🚨 **GroundView Alert:** Paddock gate detected OPEN (65°). Herd mixing risk — dispatch ute.") if is_open else st.success("✅ **GroundView Status:** Gate closed and aligned with fence line.")
         else:
             t_in = cv2.imdecode(np.asarray(bytearray(uploaded_trough.read()), dtype=np.uint8), 1) if uploaded_trough is not None else generate_sample_trough(low_water=("Low Water" in asset_mode))
             t_raw, t_cal, t_ms = optocalib_radiometric_fix(t_in)
@@ -172,7 +172,7 @@ with tab2:
             tc1, tc2 = st.columns(2)
             tc1.image(cv2.cvtColor(t_raw, cv2.COLOR_BGR2RGB), caption="1. Raw Aerial Trough Crop", use_container_width=True)
             tc2.image(cv2.cvtColor(t_vis, cv2.COLOR_BGR2RGB), caption="2. Automated Water Surface Contour", use_container_width=True)
-            st.error("🚨 **GroundView Alert:** Trough water critically low (<35%). Dispatch maintenance ute immediately.") if fill_level < 35.0 else st.success("✅ **GroundView Status:** Trough water level healthy — no ute trip required.")
+            _ = st.error("🚨 **GroundView Alert:** Trough water critically low (<35%). Dispatch maintenance ute immediately.") if fill_level < 35.0 else st.success("✅ **GroundView Status:** Trough water level healthy — no ute trip required.")
 with tab3:
     col_h1, col_h2 = st.columns((1, 2.7), gap="large")
     with col_h1:
