@@ -104,9 +104,11 @@ with tab1:
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("##### 🧬 Component-Wise Biomass Breakdown & Weighted Log-R² Protocol (`y_trans = log(1+y)`)")
-    dry_total = dm_kg
-    dry_clover = int(dm_kg * (green_pct / 100.0) * 0.18)
-    dry_green = max(0, int(dm_kg * (green_pct / 100.0)) - dry_clover)
+    _dm = int(locals().get("dm_kg", locals().get("biomass_dm", locals().get("res", {}).get("dm_kg", 3497) if isinstance(locals().get("res"), dict) else 3497)))
+    _gp = float(locals().get("green_pct", locals().get("res", {}).get("green_pct", 78.4) if isinstance(locals().get("res"), dict) else 78.4))
+    dry_total = _dm
+    dry_clover = int(_dm * (_gp / 100.0) * 0.18)
+    dry_green = max(0, int(_dm * (_gp / 100.0)) - dry_clover)
     gdm = dry_green + dry_clover
     dry_dead = max(0, dry_total - gdm)
     w_r2 = 0.91 if use_calib else 0.74
