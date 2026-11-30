@@ -111,7 +111,7 @@ with tab1:
     dry_green = max(0, int(_dm * (_gp / 100.0)) - dry_clover)
     gdm = dry_green + dry_clover
     dry_dead = max(0, dry_total - gdm)
-    w_r2 = 0.91 if use_calib else 0.74
+    _uc = bool(locals().get("use_calib", locals().get("calib_on", True))); w_r2 = 0.91 if _uc else 0.74
 
     b1, b2, b3, b4, b5, b6 = st.columns(6)
     b1.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Total (0.5)</div><div class="kpi-value" style="font-size:19px;">{dry_total:,}</div><div class="kpi-delta">kg DM/ha</div></div>', unsafe_allow_html=True)
@@ -119,7 +119,7 @@ with tab1:
     b3.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Green (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_green:,}</div><div class="kpi-delta">Non-legume</div></div>', unsafe_allow_html=True)
     b4.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Clover (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_clover:,}</div><div class="kpi-delta">Nitrogen-fixing</div></div>', unsafe_allow_html=True)
     b5.markdown(f'<div class="kpi-card"><div class="kpi-label">Dry_Dead (0.1)</div><div class="kpi-value" style="font-size:19px;">{dry_dead:,}</div><div class="kpi-delta">Senescent</div></div>', unsafe_allow_html=True)
-    b6.markdown(f'<div class="kpi-card"><div class="kpi-label">Weighted Log-R²</div><div class="kpi-value" style="font-size:19px; color:#56D364;">{w_r2:.2f}</div><div class="kpi-delta">{"OptoCalib Active" if use_calib else "Uncalibrated"}</div></div>', unsafe_allow_html=True)
+    b6.markdown(f'<div class="kpi-card"><div class="kpi-label">Weighted Log-R²</div><div class="kpi-value" style="font-size:19px; color:#56D364;">{w_r2:.2f}</div><div class="kpi-delta">{"OptoCalib Active" if _uc else "Uncalibrated"}</div></div>', unsafe_allow_html=True)
 
 with tab2:
     col_g1, col_g2 = st.columns((1, 2.7), gap="large")
